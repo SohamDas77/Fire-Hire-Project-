@@ -12,7 +12,7 @@ class CandidateClassifier:
     """
     
     MODEL_PATH = os.path.join(os.path.dirname(__file__), 'fairhire_model.joblib')
-    CLASSES = ['Not-Hired', 'Pending', 'Hired']
+    CLASSES = ['Not-Hired', 'Hired']
     
     def __init__():
         pass
@@ -41,9 +41,7 @@ class CandidateClassifier:
         labels = []
         for val in composite:
             if val >= 72:
-                labels.append(2) # Hired
-            elif val >= 54:
-                labels.append(1) # Pending
+                labels.append(1) # Hired
             else:
                 labels.append(0) # Not-Hired
                 

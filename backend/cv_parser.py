@@ -19,11 +19,6 @@ class CVParser:
         exp_match = re.search(r'(\d+)\+?\s*(?:years?|yrs?)\s*(?:of\s*)?(?:experience|exp)', text_lower)
         if exp_match:
             exp_years = int(exp_match.group(1))
-        else:
-            # Fallback regex search for numbers near experience
-            digits = re.findall(r'\b\d+\b', text_lower)
-            if digits:
-                exp_years = min(int(digits[0]), 25) # Cap at realistic range
                 
         # 2. Education Tier Extraction
         education = "Bachelor"
@@ -49,11 +44,18 @@ class CVParser:
         certs_count = len(re.findall(r'\b(certified|certification|certificate|license)\b', text_lower))
         
         # Compute automated objective skill match score (0-100 scale)
-        # 20 points per year exp (capped 40), 10 pts per skill (capped 40), 10 pts for degree level
-        edu_points = {"PhD": 20, "Master": 15, "Bachelor": 10, "Diploma": 5}.get(education, 10)
-        skills_score = min(skills_count * 8, 40)
-        exp_score = min(exp_years * 8, 40)
-        total_obj_score = min(100, exp_score + skills_score + edu_points)
+        # Stricter scoring: 6 pts per year exp (capped 30), 5 pts per skill (capped 30), education up to 15, certs up to 10
+        edu_points = {"PhD": 15, "Master": 10, "Bachelor": 7, "Diploma": 3}.get(education, 5)
+        skills_score = min(skills_count * 5, 30)
+        exp_score = min(exp_years * 6, 30)
+        cert_score = min(certs_count * 5, 10)
+        total_obj_score = min(100, exp_score + skills_score + edu_points + cert_score)
+        
+        # Penalty: if very few skills detected, cap the score
+        if skills_count <= 2:
+            total_obj_score = min(total_obj_score, 45)
+        elif skills_count <= 4:
+            total_obj_score = min(total_obj_score, 65)
         
         return {
             "parsed_skills": detected_skills,

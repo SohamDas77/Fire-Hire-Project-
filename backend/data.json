@@ -1,0 +1,75 @@
+{
+    "jobs": [
+        {
+            "id": "job-70504af1",
+            "title": "Web Developer",
+            "department": "CSE",
+            "location": "Dhaka",
+            "requirements": "cgpa 2.4",
+            "active": true
+        }
+    ],
+    "candidates": [
+        {
+            "id": "cand-9ea70780",
+            "job_id": "job-70504af1",
+            "name": "Soham Das",
+            "email": "sohamdastini@gmail.com",
+            "years_experience": 0,
+            "education": "Bachelor",
+            "parsed_skills": [
+                "Python",
+                "Javascript",
+                "Node",
+                "Sql",
+                "Ai",
+                "Java",
+                "Git",
+                "Html",
+                "Css"
+            ],
+            "skills_count": 9,
+            "objective_skill_score": 47,
+            "domain_score": 50.0,
+            "human_decision": "Hired",
+            "human_notes": "Good",
+            "human_evaluator": "Bikash",
+            "ai_prediction": "Hired",
+            "ai_confidence": 77.3,
+            "status": "Cleared for Recruitment",
+            "flagged_for_review": false,
+            "classification_type": "True Positive",
+            "human_score": 99.0
+        }
+    ],
+    "audit_logs": [
+        {
+            "id": "d34c5284-b2f6-44c3-9879-ba645f047bab",
+            "timestamp": "2026-08-08 13:00:00",
+            "user_role": "HR Manager",
+            "action": "CREATE_JOB",
+            "details": "Created job post: Web Developer"
+        },
+        {
+            "id": "eba226fa-150f-4ad2-b5f5-1c4b2b66be8f",
+            "timestamp": "2026-08-08 13:00:51",
+            "user_role": "HR Manager",
+            "action": "PARSE_CV",
+            "details": "Uploaded resume & ran AI extraction for candidate: Soham Das"
+        },
+        {
+            "id": "0cd000ca-bb53-480f-99f4-c5e0f6285c97",
+            "timestamp": "2026-08-08 13:01:37",
+            "user_role": "HR Manager",
+            "action": "SUBMIT_INTERVIEW",
+            "details": "Interview decision submitted for Soham Das: Hired"
+        },
+        {
+            "id": "12d135fa-96d1-44b2-b873-132df1b7f58d",
+            "timestamp": "2026-08-08 13:05:22",
+            "user_role": "HR Manager",
+            "action": "RUN_AI_PREDICT",
+            "details": "AI Analyzer predicted status for Soham Das: Hired"
+        }
+    ]
+}

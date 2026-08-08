@@ -1,3 +1,4 @@
+# pyrefly: ignore [missing-import]
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import os
@@ -11,12 +12,28 @@ from bias_detector import BiasDetector
 app = Flask(__name__)
 CORS(app)
 
-# In-memory structured repository for initial prototype / demonstration
-DATABASE = {
-    "jobs": [],
-    "candidates": [],
-    "audit_logs": []
-}
+import json
+
+DB_FILE = os.path.join(os.path.dirname(__file__), 'data.json')
+
+def load_db():
+    if os.path.exists(DB_FILE):
+        try:
+            with open(DB_FILE, 'r') as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {
+        "jobs": [],
+        "candidates": [],
+        "audit_logs": []
+    }
+
+DATABASE = load_db()
+
+def save_db():
+    with open(DB_FILE, 'w') as f:
+        json.dump(DATABASE, f, indent=4)
 
 def log_audit_event(action: str, details: str, user_role: str = "HR Manager"):
     DATABASE["audit_logs"].append({
@@ -26,134 +43,7 @@ def log_audit_event(action: str, details: str, user_role: str = "HR Manager"):
         "action": action,
         "details": details
     })
-
-def seed_sample_data():
-    if len(DATABASE["jobs"]) > 0:
-        return
-        
-    job_id = "job-101"
-    DATABASE["jobs"].append({
-        "id": job_id,
-        "title": "Senior AI & Full-Stack Engineer",
-        "department": "Engineering & Innovation",
-        "location": "Dhaka / Remote",
-        "requirements": "5+ years exp in Python, React, Flask, Machine Learning, PostgreSQL"
-    })
-    
-    # Pre-populate sample candidates with diverse scores to showcase True Positives, Discrepancies, and True Negatives
-    sample_candidates = [
-        {
-            "id": "cand-001",
-            "job_id": job_id,
-            "name": "Nabanita Prapti",
-            "email": "nabanita@example.com",
-            "years_experience": 6,
-            "education": "Master",
-            "parsed_skills": ["Python", "Flask", "React", "Machine Learning", "SQL", "Git"],
-            "skills_count": 6,
-            "objective_skill_score": 88.0,
-            "domain_score": 92.0,
-            "human_decision": "Hired",
-            "human_score": 90.0,
-            "human_notes": "Exceptional technical problem-solving and domain expertise.",
-            "human_evaluator": "Interview Board Alpha",
-            "ai_prediction": "Hired",
-            "ai_confidence": 94.5,
-            "status": "Cleared for Recruitment",
-            "flagged_for_review": False,
-            "classification_type": "True Positive"
-        },
-        {
-            "id": "cand-002",
-            "job_id": job_id,
-            "name": "Soham Das",
-            "email": "soham@example.com",
-            "years_experience": 5,
-            "education": "Bachelor",
-            "parsed_skills": ["Python", "React", "Node", "Docker", "REST API", "Git"],
-            "skills_count": 6,
-            "objective_skill_score": 82.0,
-            "domain_score": 88.0,
-            "human_decision": "Hired",
-            "human_score": 85.0,
-            "human_notes": "Strong full-stack capability and software design skills.",
-            "human_evaluator": "Interview Board Alpha",
-            "ai_prediction": "Hired",
-            "ai_confidence": 91.2,
-            "status": "Cleared for Recruitment",
-            "flagged_for_review": False,
-            "classification_type": "True Positive"
-        },
-        {
-            "id": "cand-003",
-            "job_id": job_id,
-            "name": "Amina Rahman",
-            "email": "amina@example.com",
-            "years_experience": 3,
-            "education": "Bachelor",
-            "parsed_skills": ["Python", "Flask", "HTML", "CSS"],
-            "skills_count": 4,
-            "objective_skill_score": 62.0,
-            "domain_score": 78.0,
-            "human_decision": "Not-Hired",
-            "human_score": 65.0,
-            "human_notes": "Panel felt experience level was slightly below senior tier.",
-            "human_evaluator": "Interview Board Beta",
-            "ai_prediction": "Hired",
-            "ai_confidence": 76.4,
-            "status": "Flagged for Bias Re-evaluation",
-            "flagged_for_review": True,
-            "classification_type": "False Negative (Human Strict / AI Favorable)"
-        },
-        {
-            "id": "cand-004",
-            "job_id": job_id,
-            "name": "Tanvir Hossain",
-            "email": "tanvir@example.com",
-            "years_experience": 4,
-            "education": "Master",
-            "parsed_skills": ["JavaScript", "React", "Node", "REST API"],
-            "skills_count": 4,
-            "objective_skill_score": 70.0,
-            "domain_score": 65.0,
-            "human_decision": "Hired",
-            "human_score": 78.0,
-            "human_notes": "Strong candidate impression during oral interview.",
-            "human_evaluator": "Interview Board Beta",
-            "ai_prediction": "Pending",
-            "ai_confidence": 68.0,
-            "status": "Flagged for Bias Re-evaluation",
-            "flagged_for_review": True,
-            "classification_type": "False Positive (Human Lenient / AI Strict)"
-        },
-        {
-            "id": "cand-005",
-            "job_id": job_id,
-            "name": "Karim Chowdhury",
-            "email": "karim@example.com",
-            "years_experience": 1,
-            "education": "Diploma",
-            "parsed_skills": ["HTML", "CSS"],
-            "skills_count": 2,
-            "objective_skill_score": 35.0,
-            "domain_score": 40.0,
-            "human_decision": "Not-Hired",
-            "human_score": 40.0,
-            "human_notes": "Does not meet basic technical prerequisites.",
-            "human_evaluator": "Interview Board Alpha",
-            "ai_prediction": "Not-Hired",
-            "ai_confidence": 98.0,
-            "status": "Rejected",
-            "flagged_for_review": False,
-            "classification_type": "True Negative"
-        }
-    ]
-    
-    DATABASE["candidates"].extend(sample_candidates)
-    log_audit_event("SYSTEM_SEED", "Initial FairHire+ recruitment demonstration dataset loaded.")
-
-# Seed initial data on launch
-seed_sample_data()
+    save_db()
 
 # ----------------- REST ENDPOINTS ----------------- #
 
@@ -174,12 +64,33 @@ def handle_jobs():
             "title": data.get("title", "Software Engineer"),
             "department": data.get("department", "Engineering"),
             "location": data.get("location", "Remote"),
-            "requirements": data.get("requirements", "")
+            "requirements": data.get("requirements", ""),
+            "active": True
         }
         DATABASE["jobs"].append(new_job)
         log_audit_event("CREATE_JOB", f"Created job post: {new_job['title']}")
         return jsonify(new_job), 201
     return jsonify(DATABASE["jobs"])
+
+@app.route('/api/jobs/<job_id>', methods=['PUT'])
+def update_job(job_id):
+    data = request.json or {}
+    job = next((j for j in DATABASE["jobs"] if j["id"] == job_id), None)
+    if not job:
+        return jsonify({"error": "Job not found"}), 404
+    
+    # Toggle active status
+    if "active" in data:
+        job["active"] = data["active"]
+        action = "REACTIVATE_JOB" if data["active"] else "DEACTIVATE_JOB"
+        log_audit_event(action, f"Job '{job['title']}' {'reactivated' if data['active'] else 'deactivated'} by HR.")
+    
+    # Update requirements
+    if "requirements" in data:
+        job["requirements"] = data["requirements"]
+        log_audit_event("UPDATE_JOB", f"Requirements updated for job '{job['title']}'.")
+    
+    return jsonify(job)
 
 @app.route('/api/candidates', methods=['GET'])
 def get_candidates():
@@ -187,13 +98,26 @@ def get_candidates():
 
 @app.route('/api/candidates/upload-cv', methods=['POST'])
 def parse_and_create_candidate():
-    data = request.json or {}
-    cv_text = data.get("cv_text", "")
-    name = data.get("name", "Applicant Candidate")
-    email = data.get("email", "candidate@example.com")
-    job_id = data.get("job_id", DATABASE["jobs"][0]["id"] if DATABASE["jobs"] else "job-101")
-    domain_score = float(data.get("domain_score", 75.0))
+    name = request.form.get("name", "Applicant Candidate")
+    email = request.form.get("email", "candidate@example.com")
+    job_id = request.form.get("job_id", DATABASE["jobs"][0]["id"] if DATABASE["jobs"] else "job-101")
+    domain_score = float(request.form.get("domain_score", 75.0))
     
+    file = request.files.get("file")
+    if not file or not file.filename.lower().endswith('.pdf'):
+        return jsonify({"error": "A PDF file is required"}), 400
+        
+    import PyPDF2
+    try:
+        pdf_reader = PyPDF2.PdfReader(file)
+        cv_text = ""
+        for page in pdf_reader.pages:
+            extracted = page.extract_text()
+            if extracted:
+                cv_text += extracted + "\n"
+    except Exception as e:
+        return jsonify({"error": f"Failed to parse PDF: {str(e)}"}), 400
+        
     parsed = CVParser.parse_text(cv_text)
     
     # Run initial AI prediction
@@ -333,8 +257,8 @@ def reset_seed():
     DATABASE["jobs"].clear()
     DATABASE["candidates"].clear()
     DATABASE["audit_logs"].clear()
-    seed_sample_data()
-    return jsonify({"message": "Data repository re-seeded successfully."})
+    save_db()
+    return jsonify({"message": "Data repository cleared successfully."})
 
 @app.route('/api/admin/retrain', methods=['POST'])
 def retrain_model():
